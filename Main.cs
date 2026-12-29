@@ -1,6 +1,6 @@
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(AvatarPoseEditor.Main), "AvatarPoseEditor", "0.7.0", "tototoasta")]
+[assembly: MelonInfo(typeof(AvatarPoseEditor.Main), "AvatarPoseEditor", "0.7.0", "tototoasta, kasa")]
 [assembly: MelonGame("gogh Japan", "gogh")]
 
 namespace AvatarPoseEditor

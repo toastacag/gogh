@@ -214,15 +214,8 @@ namespace AvatarPoseEditor
             HandlePanelDrag();
             HandleMusicHold();
             HandleOverlayInput();
-            HandleKeys();
             TickMusicLoad();
             TickVmdPlayback();
-#if APE_DEBUG
-            if (Input.GetKeyDown(KeyCode.F11))
-            {
-                DumpCurrentFrameLog();
-            }
-#endif
         }
 
         public void LateUpdate()
@@ -272,7 +265,11 @@ namespace AvatarPoseEditor
                 prt.anchorMax = new Vector2(0f, 1f);
                 prt.pivot = new Vector2(0f, 1f);
                 prt.anchoredPosition = new Vector2(20f, -20f);
+#if APE_DEBUG
+                prt.sizeDelta = new Vector2(260f, 610f);
+#else
                 prt.sizeDelta = new Vector2(260f, 580f);
+#endif
                 // 整体放大 1.2 倍（面板、按钮、文字、下拉列表一起缩放）
                 prt.localScale = new Vector3(PanelScale, PanelScale, 1f);
                 Image pimg = _panel.AddComponent<Image>();
@@ -363,6 +360,9 @@ namespace AvatarPoseEditor
                 _musicVolPlusRect = volPlus.GetComponent<RectTransform>();
                 NativeUi.CreateButton(_panel.transform, false, "BtnFacePanel", "表情编辑", 13, new Vector2(14f, -504f), new Vector2(232f, 26f), () => ToggleFacePanel(), out _);
                 NativeUi.CreateButton(_panel.transform, false, "BtnMapPanel", "映射比例调试", 13, new Vector2(14f, -534f), new Vector2(232f, 26f), () => ToggleMapPanel(), out _);
+#if APE_DEBUG
+                NativeUi.CreateButton(_panel.transform, false, "BtnDumpFrame", "打印帧日志", 13, new Vector2(14f, -564f), new Vector2(232f, 26f), () => DumpCurrentFrameLog(), out _);
+#endif
                 BuildFacePanel();
                 BuildMapPanel();
 
@@ -992,44 +992,6 @@ namespace AvatarPoseEditor
                     }
                     _dragAxis = -1;
                 }
-            }
-        }
-
-        private static bool TextInputFocused()
-        {
-            if (EventSystem.current == null)
-            {
-                return false;
-            }
-            GameObject selected = EventSystem.current.currentSelectedGameObject;
-            return selected != null && (selected.GetComponent<InputField>() != null || selected.GetComponent<TMP_InputField>() != null);
-        }
-
-        private void HandleKeys()
-        {
-            if (!EditMode || AvatarLocator.IsNull(SelectedBone) || TextInputFocused())
-            {
-                return;
-            }
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            float step = shift ? 1f : 5f;
-            Vector3 axis = Vector3.zero;
-            if (Input.GetKeyDown(KeyCode.Q)) axis = Vector3.right;
-            else if (Input.GetKeyDown(KeyCode.E)) axis = Vector3.left;
-            else if (Input.GetKeyDown(KeyCode.A)) axis = Vector3.up;
-            else if (Input.GetKeyDown(KeyCode.D)) axis = Vector3.down;
-            else if (Input.GetKeyDown(KeyCode.Z)) axis = Vector3.forward;
-            else if (Input.GetKeyDown(KeyCode.C)) axis = Vector3.back;
-            if (axis != Vector3.zero)
-            {
-                Quaternion before = SelectedBone.localRotation;
-                SelectedBone.Rotate(axis, step, Space.Self);
-                PushEdit(SelectedBone, before, SelectedBone.localRotation);
-                RefreshTexts();
-            }
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                ResetAllPose();
             }
         }
 
@@ -5665,7 +5627,7 @@ namespace AvatarPoseEditor
         }
 
 #if APE_DEBUG
-        /// <summary>F11：打印当前选中模型、当前帧的 VMD 原始采样、重定向结果和实际骨骼变换。</summary>
+        /// <summary>打印当前选中模型、当前帧的 VMD 原始采样、重定向结果和实际骨骼变换。</summary>
         private void DumpCurrentFrameLog()
         {
             try
@@ -5696,7 +5658,7 @@ namespace AvatarPoseEditor
                     sb.AppendLine("[APE-FRAME] no selected model");
                     sb.AppendLine("[APE-FRAME] ===== FRAME DUMP END =====");
                     Log.Msg(sb.ToString());
-                    SetStatus("已打印当前状态日志 (F11)");
+                    SetStatus("已打印当前状态日志");
                     return;
                 }
                 sb.AppendLine("[APE-FRAME] hasMotionData=" + cm.HasMotionData
@@ -5880,7 +5842,7 @@ namespace AvatarPoseEditor
 
                 sb.AppendLine("[APE-FRAME] ===== FRAME DUMP END =====");
                 Log.Msg(sb.ToString());
-                SetStatus("已打印当前帧日志 (F11)");
+                SetStatus("已打印当前帧日志");
             }
             catch (Exception ex)
             {
