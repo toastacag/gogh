@@ -1,0 +1,19 @@
+# Build outputs
+AvatarPoseEditor.dll
+*.dll
+*.pdb
+*.mdb
+refs.rsp
+release/
+
+# IDE / local generated files
+.vs/
+bin/
+obj/
+*.user
+
+# Local backups / reference material (if the repo root later includes workspace folders)
+backups/
+friend_branch_*/
+PmxProbe/
+*.log
