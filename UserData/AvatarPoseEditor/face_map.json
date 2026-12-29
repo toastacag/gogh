@@ -1,0 +1,918 @@
+{
+  "Active": "预设",
+  "Presets": [
+    {
+      "Name": "预设",
+      "Bindings": [
+        {
+          "Morph": "あ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 1,
+          "Scale": 0.15
+        },
+        {
+          "Morph": "あ２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_I",
+          "DefaultScale": 1,
+          "Scale": 0.4
+        },
+        {
+          "Morph": "う",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_U",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "え",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_E",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "えー",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_E",
+          "DefaultScale": 1,
+          "Scale": 0.6999999
+        },
+        {
+          "Morph": "お",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "ワ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 1,
+          "Scale": 0.6999999
+        },
+        {
+          "Morph": "大口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 1,
+          "Scale": 0.79999995
+        },
+        {
+          "Morph": "叫び",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 1,
+          "Scale": 0.79999995
+        },
+        {
+          "Morph": "口角上げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.9
+        },
+        {
+          "Morph": "口角下げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Sulk",
+          "DefaultScale": 1,
+          "Scale": 0.5
+        },
+        {
+          "Morph": "口横広げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Wide",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "にやり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 1.2
+        },
+        {
+          "Morph": "にやり２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.9
+        },
+        {
+          "Morph": "笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "笑い",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Surprise",
+          "DefaultScale": 1,
+          "Scale": 0.10000002
+        },
+        {
+          "Morph": "大笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.19999993
+        },
+        {
+          "Morph": "大笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile_Open",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "大笑い",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Surprise",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "にっこり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Smile",
+          "DefaultScale": 0.8,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "にっこり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 1
+        },
+        {
+          "Morph": "にこり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Smile",
+          "DefaultScale": 0.8,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "にこり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.79999995
+        },
+        {
+          "Morph": "にこり2",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Smile",
+          "DefaultScale": 0.8,
+          "Scale": 0.09999999
+        },
+        {
+          "Morph": "にこり2",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.79999995
+        },
+        {
+          "Morph": "笑い目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.79999995
+        },
+        {
+          "Morph": "なごみ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Smile",
+          "DefaultScale": 0.5,
+          "Scale": 0.10000002
+        },
+        {
+          "Morph": "なごみ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 0.8,
+          "Scale": 0.7
+        },
+        {
+          "Morph": "まばたき",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close",
+          "DefaultScale": 1,
+          "Scale": 0.9
+        },
+        {
+          "Morph": "ウィンク",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_L",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ウィンク左",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_L",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ウィンク右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_R",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ウィンク２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_L",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ウィンク２右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_R",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ウィンク2右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_R",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ｳｨﾝｸ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_L",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ｳｨﾝｸ右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_R",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "ｳｨﾝｸ２右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_R",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "怒り",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Gallant",
+          "DefaultScale": 1,
+          "Scale": 0.6
+        },
+        {
+          "Morph": "怒り",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Anger",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "怒る",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Gallant",
+          "DefaultScale": 1,
+          "Scale": 0.9
+        },
+        {
+          "Morph": "怒る",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Anger",
+          "DefaultScale": 1,
+          "Scale": 0.8
+        },
+        {
+          "Morph": "真面目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Gallant",
+          "DefaultScale": 0.8,
+          "Scale": 0.79999995
+        },
+        {
+          "Morph": "困る",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 1,
+          "Scale": 0.6999999
+        },
+        {
+          "Morph": "困る",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Trouble",
+          "DefaultScale": 1,
+          "Scale": 0.19999993
+        },
+        {
+          "Morph": "悲しい",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 1,
+          "Scale": 0.79999995
+        },
+        {
+          "Morph": "悲しい",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Trouble",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "びっくり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Bank",
+          "DefaultScale": 1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "びっくり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Small",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "びっくり",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Form",
+          "DefaultScale": 1,
+          "Scale": 0.29999992
+        },
+        {
+          "Morph": "じと目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_UP",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "上",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Up",
+          "DefaultScale": 1,
+          "Scale": 0.6999999
+        },
+        {
+          "Morph": "上右",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Up",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "上左",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Up",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "下",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Down",
+          "DefaultScale": 1,
+          "Scale": 0.6999999
+        },
+        {
+          "Morph": "下右",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Down",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "下左",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Down",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "瞳小",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Small",
+          "DefaultScale": 1,
+          "Scale": 0.29999992
+        },
+        {
+          "Morph": "瞳大",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Wide",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "あ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "あ２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 1,
+          "Scale": 0.29999992
+        },
+        {
+          "Morph": "い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "う",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 1,
+          "Scale": 0.19999993
+        },
+        {
+          "Morph": "え",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "え",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "えー",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "えー",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.25
+        },
+        {
+          "Morph": "ワ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 1,
+          "Scale": 0.19999993
+        },
+        {
+          "Morph": "ワ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "大口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "大口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "ウィンク左",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_lovely",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ウィンク",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_lovely",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ウィンク右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_lovely",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ｳｨﾝｸ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_lovely",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ｳｨﾝｸ右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_lovely",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ウィンク２右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "ウィンク２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "ウィンク２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_under",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ウィンク２右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_under",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ウィンク2右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "ウィンク2右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_under",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "ｳｨﾝｸ２右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 0.4,
+          "Scale": 0.4
+        },
+        {
+          "Morph": "ｳｨﾝｸ２右",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_under",
+          "DefaultScale": 0.1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "上左",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Left",
+          "DefaultScale": 0.1,
+          "Scale": 0.5
+        },
+        {
+          "Morph": "上右",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Right",
+          "DefaultScale": 0.1,
+          "Scale": 0.6
+        },
+        {
+          "Morph": "下右",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Right",
+          "DefaultScale": 0.1,
+          "Scale": 0.6
+        },
+        {
+          "Morph": "下左",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Left",
+          "DefaultScale": 0.1,
+          "Scale": 0.6
+        },
+        {
+          "Morph": "笑い目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 0.1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "大笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 0.1,
+          "Scale": 0.5
+        },
+        {
+          "Morph": "叫び",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 0.1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "叫び",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_O",
+          "DefaultScale": 0.1,
+          "Scale": 0.4
+        },
+        {
+          "Morph": "叫び",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Up",
+          "DefaultScale": 0.1,
+          "Scale": 0.2
+        },
+        {
+          "Morph": "叫び",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Wide",
+          "DefaultScale": 0.1,
+          "Scale": 0.4
+        },
+        {
+          "Morph": "大口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Wide",
+          "DefaultScale": 0.1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "口角上げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Down",
+          "DefaultScale": 0.1,
+          "Scale": 0.2
+        },
+        {
+          "Morph": "口角上げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Small",
+          "DefaultScale": 0.1,
+          "Scale": 0.2
+        },
+        {
+          "Morph": "口角下げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Small",
+          "DefaultScale": 0.1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "口角下げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Down",
+          "DefaultScale": 0.1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "口横広げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Up",
+          "DefaultScale": 0.1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "にやり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Awawa",
+          "DefaultScale": 0.1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "にやり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 0.1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "にやり２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Gununu",
+          "DefaultScale": 0.1,
+          "Scale": 0.5
+        },
+        {
+          "Morph": "にやり２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_LIPSYNC_A",
+          "DefaultScale": 0.1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "にやり２",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 0.1,
+          "Scale": 0.5
+        },
+        {
+          "Morph": "笑い",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Trouble",
+          "DefaultScale": 0.1,
+          "Scale": 0.10000002
+        },
+        {
+          "Morph": "にっこり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 0.1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 0.1,
+          "Scale": 0.70000005
+        },
+        {
+          "Morph": "にこり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 0.1,
+          "Scale": 0.5
+        },
+        {
+          "Morph": "にっこり",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Trouble",
+          "DefaultScale": 0.1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "にこり2",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 0.1,
+          "Scale": 0.4
+        },
+        {
+          "Morph": "にこり2",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_UP",
+          "DefaultScale": 0.1,
+          "Scale": 0.10000002
+        },
+        {
+          "Morph": "笑い目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 0.1,
+          "Scale": 0.6
+        },
+        {
+          "Morph": "なごみ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 0.1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "困る",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_UP",
+          "DefaultScale": 0.1,
+          "Scale": 0.4
+        },
+        {
+          "Morph": "じと目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 0.1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "びっくり",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Large",
+          "DefaultScale": 0.1,
+          "Scale": 0.4
+        },
+        {
+          "Morph": "びっくり",
+          "BlendShape": "ME_EYE_BlendShape_EYE_Iris_Small",
+          "DefaultScale": 0.1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "真面目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 0.1,
+          "Scale": 0.20000002
+        },
+        {
+          "Morph": "困る",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Small",
+          "DefaultScale": 0.1,
+          "Scale": 0.10000002
+        },
+        {
+          "Morph": "ん",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "ん",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Sulk",
+          "DefaultScale": 1,
+          "Scale": 0.10000002
+        },
+        {
+          "Morph": "ん",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Small",
+          "DefaultScale": 1,
+          "Scale": 0.2
+        },
+        {
+          "Morph": "ん",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Up",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "口横広げ",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "ウィンク2",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_under",
+          "DefaultScale": 1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "ウィンク2",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "ウィンク2",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Close_L",
+          "DefaultScale": 1,
+          "Scale": 0.85
+        },
+        {
+          "Morph": "照れ",
+          "BlendShape": "ME_OTHERS_BlendShape_OTHERS_A_OTHERS_03",
+          "DefaultScale": 1,
+          "Scale": 1
+        },
+        {
+          "Morph": "青ざめ",
+          "BlendShape": "ME_OTHERS_BlendShape_OTHERS_A_OTHERS_01",
+          "DefaultScale": 1,
+          "Scale": 1
+        },
+        {
+          "Morph": "見開き",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Lift",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "見開き",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Large",
+          "DefaultScale": 1,
+          "Scale": 0.29999992
+        },
+        {
+          "Morph": "怒り口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Sulk",
+          "DefaultScale": 1,
+          "Scale": 0.19999993
+        },
+        {
+          "Morph": "怒り口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Gununu",
+          "DefaultScale": 1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "怒り口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Smile",
+          "DefaultScale": 1,
+          "Scale": 0.2
+        },
+        {
+          "Morph": "怒り口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Neko",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "怒り口",
+          "BlendShape": "ME_FACE_BlendShape_FACE_MOUTH_Awawa",
+          "DefaultScale": 1,
+          "Scale": 0.09999993
+        },
+        {
+          "Morph": "はちゅ目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Large",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "はちゅ目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Jitome_under",
+          "DefaultScale": 1,
+          "Scale": 0.1
+        },
+        {
+          "Morph": "はちゅ目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 1,
+          "Scale": 0.29999992
+        },
+        {
+          "Morph": "涙",
+          "BlendShape": "ME_OTHERS_BlendShape_OTHERS_A_OTHERS_02",
+          "DefaultScale": 1,
+          "Scale": 1
+        },
+        {
+          "Morph": "眉太",
+          "BlendShape": "ME_BROWS_BlendShape_BROWS_Thick",
+          "DefaultScale": 1,
+          "Scale": 1
+        },
+        {
+          "Morph": "笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 1,
+          "Scale": 0.4999999
+        },
+        {
+          "Morph": "笑い目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 1,
+          "Scale": 0.3
+        },
+        {
+          "Morph": "笑い目",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Sleepy",
+          "DefaultScale": 1,
+          "Scale": 0.39999992
+        },
+        {
+          "Morph": "大笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Droop",
+          "DefaultScale": 1,
+          "Scale": 0.5999999
+        },
+        {
+          "Morph": "大笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Lift",
+          "DefaultScale": 1,
+          "Scale": 0.29999992
+        },
+        {
+          "Morph": "大笑い",
+          "BlendShape": "ME_FACE_BlendShape_FACE_EYE_Saucy",
+          "DefaultScale": 1,
+          "Scale": 0.6999999
+        }
+      ],
+      "Gates": {},
+      "SumMode": "Normalize"
+    }
+  ]
+}
