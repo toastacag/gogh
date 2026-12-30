@@ -607,7 +607,12 @@ private int _exprDragBucket = -1;
             NativeUi.CreateButton(_groupMusic.transform, false, "BtnFirst", "|<", 14f, new Vector2(x + 54f, y), new Vector2(38f, rowH), () => SeekFirst(), out _);
             NativeUi.CreateButton(_groupMusic.transform, false, "BtnPrev", "<", 14f, new Vector2(x + 96f, y), new Vector2(34f, rowH), () => SeekBy(-1), out _);
             _frameInput = Ui.CreateInputField("FrameInput", _groupMusic.transform, "0", 14, new Vector2(x + 134f, y), new Vector2(72f, rowH), OnFrameInputEnd);
-            _frameTotalText = NativeUi.CreateLabel(_groupMusic.transform, "FrameTotal", "/ 0", 13f, new Vector2(x + 210f, y), new Vector2(36f, rowH), dim, TextAlignmentOptions.Left);
+            _frameTotalText = NativeUi.CreateLabel(_groupMusic.transform, "FrameTotal", "/ 0", 13f, new Vector2(x + 210f, y), new Vector2(40f, rowH), dim, TextAlignmentOptions.Left);
+            // 总帧数不换行；放不下时自动缩小字号直到能放进一行
+            _frameTotalText.enableWordWrapping = false;
+            _frameTotalText.enableAutoSizing = true;
+            _frameTotalText.fontSizeMin = 6f;
+            _frameTotalText.fontSizeMax = 13f;
             NativeUi.CreateButton(_groupMusic.transform, false, "BtnNext", ">", 14f, new Vector2(x + 250f, y), new Vector2(34f, rowH), () => SeekBy(1), out _);
             NativeUi.CreateButton(_groupMusic.transform, false, "BtnLast", ">|", 14f, new Vector2(x + 288f, y), new Vector2(42f, rowH), () => SeekLast(), out _);
             y -= 38f;
@@ -1098,7 +1103,9 @@ private void RefreshModelList()
             {
                 Transform captured = items[i].Root;
                 int slot = i;
-                Button b = NativeUi.CreateButton(_modelListRoot.transform, false, "ModelBtn" + slot, items[i].Name, 14f, new Vector2(0f, -slot * 34f), new Vector2(ModelListWidth - 6f, 32f), () => SelectModelRoot(captured, items[i].Name), out _);
+                string name = items[i].Name;
+                bool hasMotion = _modelMotions.TryGetValue(captured, out ModelMotion mm) && mm != null && (mm.HasMotionData || mm.Motion != null);
+                Button b = NativeUi.CreateButton(_modelListRoot.transform, hasMotion, "ModelBtn" + slot, name, 14f, new Vector2(0f, -slot * 34f), new Vector2(ModelListWidth - 6f, 32f), () => SelectModelRoot(captured, name), out _);
                 _modelButtons.Add(b.gameObject);
             }
             SetStatus("已刷新模型列表: " + items.Count + " 个角色");
