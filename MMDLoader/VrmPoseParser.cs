@@ -4,7 +4,7 @@ using System.IO;
 using System.Text.Json;
 using UnityEngine;
 
-namespace AvatarPoseEditor
+namespace AvatarPoseEditor.MMDLoader
 {
     /// <summary>
     /// VRMPose（three-vrm 的姿势 JSON）解析：{ 骨骼名: { "rotation":[x,y,z,w], "position":[x,y,z] } }。

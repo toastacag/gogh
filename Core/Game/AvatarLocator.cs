@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppSteamworks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -126,36 +127,67 @@ namespace AvatarPoseEditor
         private static MonoBehaviour _subAvatarSource;
         private static float _nextInstallerFind;
         private static float _nextInfoGetterFind;
+        private static object _networkSession;
+        private static MonoBehaviour _networkSource;
+        private static float _nextNetworkFind;
+        private static readonly HashSet<string> _loggedScopes = new HashSet<string>();
+        private static int _nameLogCount;
+        private static int _localNameLogCount;
 
         /// <summary>头像的显示名：模型名优先（反射），退回名字标签 / 「玩家 &lt;id&gt;」/「本地角色」。</summary>
         public static string GetAvatarDisplayName(Transform root)
         {
-            if (IsNull(root))
+            string result = "?";
+            if (!IsNull(root))
             {
-                return "?";
+                string scope = GetScopeName(root);
+                if (scope.StartsWith("SubAvatar_", StringComparison.Ordinal))
+                {
+                    string id = scope.Substring("SubAvatar_".Length);
+                    string name = "";
+                    if (ulong.TryParse(id, out ulong sid))
+                    {
+                        name = ReadSubAvatarName(sid);
+                    }
+                    if (string.IsNullOrEmpty(name))
+                    {
+                        name = ReadNameplateText(root);
+                    }
+                    if (string.IsNullOrEmpty(name))
+                    {
+                        name = "玩家 " + id;
+                    }
+                    result = name;
+                }
+                else
+                {
+                    // 单机主模型（ProjectContext(Clone)）
+                    string local = ReadLocalAvatarName();
+                    if (!string.IsNullOrEmpty(local))
+                    {
+                        result = local;
+                    }
+                    else
+                    {
+                        // 联机时本地玩家：拿自己的 SteamID 查副模型名（和远程玩家一致），查不到再退回 Steam 昵称
+                        ulong myId = GetLocalSteamId();
+                        string mine = (myId != 0) ? ReadSubAvatarName(myId) : "";
+                        if (string.IsNullOrEmpty(mine))
+                        {
+                            mine = GetLocalSteamName();
+                        }
+                        result = string.IsNullOrEmpty(mine) ? root.name : mine;
+                    }
+                }
             }
-            string scope = GetScopeName(root);
-            if (scope.StartsWith("SubAvatar_", StringComparison.Ordinal))
+            // 诊断日志：每种 scope+结果只记一次
+            string sc = GetScopeName(root);
+            if (_nameLogCount < 40 && _loggedScopes.Add(sc + "|" + result))
             {
-                string id = scope.Substring("SubAvatar_".Length);
-                string name = "";
-                if (ulong.TryParse(id, out ulong sid))
-                {
-                    name = ReadSubAvatarName(sid);
-                }
-                if (string.IsNullOrEmpty(name))
-                {
-                    name = ReadNameplateText(root);
-                }
-                if (string.IsNullOrEmpty(name))
-                {
-                    name = "玩家 " + id;
-                }
-                return name;
+                _nameLogCount++;
+                Log.Msg("[APE-NAME] scope='" + sc + "' -> '" + result + "'");
             }
-            // 单机主模型（ProjectContext(Clone)）
-            string local = ReadLocalAvatarName();
-            return string.IsNullOrEmpty(local) ? root.name : local;
+            return result;
         }
 
         /// <summary>角色根所在作用域名：单机 = "ProjectContext(Clone)"，联机 = "SubAvatar_&lt;id&gt;"。</summary>
@@ -166,6 +198,13 @@ namespace AvatarPoseEditor
                 return "";
             }
             return root.parent.parent.name;
+        }
+
+        /// <summary>是否本地/主角（单机 ProjectContext 下的本地头像）。联机的主角（本地玩家）识别后续再补。</summary>
+        public static bool IsLocalAvatar(Transform root)
+        {
+            string scope = GetScopeName(root);
+            return scope == "ProjectContext" || scope == "ProjectContext(Clone)";
         }
 
         private static bool _nameplateLogged;
@@ -280,11 +319,12 @@ namespace AvatarPoseEditor
                 return;
             }
             _nextInstallerFind = Time.unscaledTime + 5f;
-            string[] mbNames = new string[] { "AvatarCustomSceneInstaller", "RoomSceneInstaller" };
+            string[] mbNames = new string[] { "RoomMultiSceneInstaller", "RoomSceneInstaller", "AvatarCustomSceneInstaller" };
             string[] typeNames = new string[]
             {
-                "Il2CppProject.AvatarCustomScene.AvatarCustomSceneInstaller",
+                "Il2CppProject.HomeScene.RoomMultiScene.RoomMultiSceneInstaller",
                 "Il2CppProject.RoomScene.RoomSceneInstaller",
+                "Il2CppProject.AvatarCustomScene.AvatarCustomSceneInstaller",
             };
             for (int i = 0; i < mbNames.Length; i++)
             {
@@ -302,10 +342,8 @@ namespace AvatarPoseEditor
                 _installerReal = real;
                 _installerBehaviour = mb;
                 object reader = GameReflect.GetMember(real, "_customAvatarNameVariableReader");
-                if (reader != null)
-                {
-                    _avatarNameReader = reader;
-                }
+                _avatarNameReader = reader;
+                Log.Msg("[APE-NAME] ResolveInstaller 找到 " + mbNames[i] + " (reader=" + (reader != null ? "有" : "无") + ")");
                 return;
             }
         }
@@ -315,17 +353,23 @@ namespace AvatarPoseEditor
             try
             {
                 ResolveInstaller();
-                if (_avatarNameReader == null)
+                string s = TryReadLocalAvatarName();
+                if (string.IsNullOrEmpty(s))
                 {
-                    return "";
+                    // 缓存可能已失效（换房），强制重解析一次再试
+                    _installerReal = null;
+                    _avatarNameReader = null;
+                    _installerBehaviour = null;
+                    _nextInstallerFind = 0f;
+                    ResolveInstaller();
+                    s = TryReadLocalAvatarName();
                 }
-                object val = GameReflect.InvokeReaderRead(_avatarNameReader);
-                if (val == null)
+                if (_localNameLogCount < 20)
                 {
-                    return "";
+                    _localNameLogCount++;
+                    Log.Msg("[APE-NAME] ReadLocalAvatarName='" + (string.IsNullOrEmpty(s) ? "(空)" : s) + "'");
                 }
-                object name = GameReflect.GetMember(val, "AvatarName");
-                return name != null ? name.ToString() : "";
+                return s;
             }
             catch
             {
@@ -333,8 +377,50 @@ namespace AvatarPoseEditor
             return "";
         }
 
-        /// <summary>ISubAvatarInfoGetter.GetAvatarName(ulong)：大小 id（房主自己的副模型小 id / 远程玩家 SteamID）都适用。</summary>
+        private static string TryReadLocalAvatarName()
+        {
+            if (_avatarNameReader == null)
+            {
+                return "";
+            }
+            object val = GameReflect.InvokeReaderRead(_avatarNameReader);
+            if (val == null)
+            {
+                return "";
+            }
+            object name = GameReflect.GetMember(val, "AvatarName");
+            return name != null ? name.ToString() : "";
+        }
+
+        /// <summary>ISubAvatarInfoGetter.GetAvatarName(ulong)：大小 id（房主自己的副模型小 id / 远程玩家 SteamID）都适用。取不到时退回自定义 JSON 解析名字。</summary>
         private static string ReadSubAvatarName(ulong id)
+        {
+            try
+            {
+                ResolveSubAvatarInfoGetter();
+                if (_subAvatarInfoGetter == null)
+                {
+                    Log.Warning("[APE-NAME] 无 ISubAvatarInfoGetter，无法查 id=" + id);
+                    return "";
+                }
+                object o = GameReflect.CallMethod(_subAvatarInfoGetter, "GetAvatarName", new object[] { id });
+                string s = o != null ? o.ToString() : "";
+                if (!string.IsNullOrEmpty(s))
+                {
+                    return s.Trim();
+                }
+                Log.Msg("[APE-NAME] GetAvatarName 空，走 JSON 兜底 id=" + id);
+                return ReadSubAvatarNameViaJson(id);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[APE-NAME] ReadSubAvatarName 异常: " + ex.Message);
+            }
+            return "";
+        }
+
+        /// <summary>GetAvatarCustomJsonString(id) → UploadAvatarSceneInstaller.TryGetAvatarName(json) 解析名字（远程玩家兜底）。</summary>
+        private static string ReadSubAvatarNameViaJson(ulong id)
         {
             try
             {
@@ -343,12 +429,108 @@ namespace AvatarPoseEditor
                 {
                     return "";
                 }
-                object o = GameReflect.CallMethod(_subAvatarInfoGetter, "GetAvatarName", new object[] { id });
-                string s = o != null ? o.ToString() : "";
+                object json = GameReflect.CallMethod(_subAvatarInfoGetter, "GetAvatarCustomJsonString", new object[] { id });
+                string jsonStr = json != null ? json.ToString() : "";
+                Log.Msg("[APE-NAME] GetAvatarCustomJsonString id=" + id + " len=" + (jsonStr == null ? 0 : jsonStr.Length));
+                if (string.IsNullOrEmpty(jsonStr))
+                {
+                    return "";
+                }
+                object name = GameReflect.CallStaticMethod("Il2CppProject.HomeScene.RoomScene.WorkshopItemsScene.UploadAvatarScene.UploadAvatarSceneInstaller", "TryGetAvatarName", new object[] { jsonStr });
+                string s = name != null ? name.ToString() : "";
                 return string.IsNullOrEmpty(s) ? "" : s.Trim();
             }
             catch
             {
+            }
+            return "";
+        }
+
+        private static void ResolveNetworkSession()
+        {
+            if (_networkSession != null)
+            {
+                if (!IsNull(_networkSource))
+                {
+                    return;
+                }
+                _networkSession = null;
+                _networkSource = null;
+                _nextNetworkFind = 0f;
+            }
+            if (Time.unscaledTime < _nextNetworkFind)
+            {
+                return;
+            }
+            _nextNetworkFind = Time.unscaledTime + 10f;
+            try
+            {
+                Il2CppArrayBase<MonoBehaviour> all = Resources.FindObjectsOfTypeAll<MonoBehaviour>();
+                if (all != null)
+                {
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        MonoBehaviour mb = all[i];
+                        if (IsNull(mb))
+                        {
+                            continue;
+                        }
+                        object g = GameReflect.GetMember(mb, "_networkSessionManager");
+                        if (g == null)
+                        {
+                            continue;
+                        }
+                        object myId = GameReflect.CallMethod(g, "GetMyId", null);
+                        if (myId != null)
+                        {
+                            _networkSession = g;
+                            _networkSource = mb;
+                            Log.Msg("[APE-NAME] 找到 IRoomNetworkSession (GetMyId=" + myId + ", 来自 " + GameReflect.GetTrueTypeName(mb) + ")");
+                            return;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        private static ulong GetLocalSteamId()
+        {
+            try
+            {
+                CSteamID sid = SteamUser.GetSteamID();
+                ulong myId = sid.m_SteamID;
+                if (myId != 0)
+                {
+                    Log.Msg("[APE-NAME] 本地 SteamID=" + myId);
+                    return myId;
+                }
+                Log.Warning("[APE-NAME] SteamUser.GetSteamID 返回 0");
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[APE-NAME] SteamUser.GetSteamID 异常: " + ex.Message);
+            }
+            return 0;
+        }
+
+        /// <summary>本地玩家自己的 Steam 昵称（SteamFriends.GetPersonaName）。</summary>
+        private static string GetLocalSteamName()
+        {
+            try
+            {
+                string s = SteamFriends.GetPersonaName();
+                if (!string.IsNullOrEmpty(s))
+                {
+                    Log.Msg("[APE-NAME] 本地 Steam 昵称=" + s);
+                    return s;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[APE-NAME] GetPersonaName 异常: " + ex.Message);
             }
             return "";
         }
@@ -373,11 +555,13 @@ namespace AvatarPoseEditor
             try
             {
                 // 1) 已知 Installer（MonoBehaviour）上挂着 ISubAvatarInfoGetter
-                string[] mbNames = new string[] { "RoomSceneInstaller", "AvatarCustomSceneInstaller" };
+                string[] mbNames = new string[] { "RoomRaycastManagerObjectInstaller", "RoomSceneInstaller", "AvatarCustomSceneInstaller", "SubAvatarObjectInstaller" };
                 string[] typeNames = new string[]
                 {
+                    "Il2CppProject.HomeScene.RoomScene.RoomRaycastManagerObject.RoomRaycastManagerObjectInstaller",
                     "Il2CppProject.RoomScene.RoomSceneInstaller",
                     "Il2CppProject.AvatarCustomScene.AvatarCustomSceneInstaller",
+                    "Il2CppProject.HomeScene.RoomScene.SubAvatarObject.SubAvatarObjectInstaller",
                 };
                 for (int i = 0; i < mbNames.Length; i++)
                 {
@@ -388,7 +572,7 @@ namespace AvatarPoseEditor
                     }
                     Type t = GameReflect.SyncFindType(typeNames[i]);
                     object real = GameReflect.SyncCastToReal(mb, t);
-                    object g = GameReflect.GetMember(real, "SubAvatarInfoGetter");
+                    object g = GameReflect.GetMember(real, "_subAvatarInfoGetter");
                     if (g != null)
                     {
                         _subAvatarInfoGetter = g;
@@ -408,7 +592,7 @@ namespace AvatarPoseEditor
                         {
                             continue;
                         }
-                        object g = GameReflect.GetMember(mb, "SubAvatarInfoGetter");
+                        object g = GameReflect.GetMember(mb, "_subAvatarInfoGetter");
                         if (g != null)
                         {
                             _subAvatarInfoGetter = g;

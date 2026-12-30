@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace AvatarPoseEditor
+namespace AvatarPoseEditor.MMDLoader
 {
     /// <summary>
     /// 骨骼名映射与坐标系换算。MMD 日文骨骼名 / VRM 1.0 名 → Unity HumanBodyBones。
@@ -12,12 +12,6 @@ namespace AvatarPoseEditor
     ///   VMD 旋转翻 z（左手系→右手系）后按 MMD 父子层级累加得到世界朝向 W_mmd，
     ///   再乘 gogh 骨骼的 bindpose 世界朝向 W_B 得到 gogh 世界朝向，最后转回 local。
     /// 公式：W_gogh = W_mmd · W_B ； local = parent(W_gogh)⁻¹ · W_gogh 。
-    ///
-    /// 注意：VMD 只保存旋转增量，不保存源模型静止姿态的骨骼方向。TDA 式源模型是
-    /// A-pose（上臂/前臂约向下 37°），而 gogh 的 bindpose 是 T-pose；若直接把 VMD
-    /// 世界旋转套到 T-pose 上，手臂会整体偏高，拍手/掐腰都对不上。这里用 TDA 参考
-    /// 模型的 A-pose 手臂段方向，对 gogh 重定向用的 W_B 做静止方向校正（仅手臂，
-    /// 不改变 T-pose 按钮和身体/腿部）。
     /// </summary>
     public static class BoneMapper
     {
@@ -45,10 +39,8 @@ namespace AvatarPoseEditor
             { "右ひざ", HumanBodyBones.RightLowerLeg },
             { "左足首", HumanBodyBones.LeftFoot },
             { "右足首", HumanBodyBones.RightFoot },
-            // MMD 的带权重脚趾骨是 足先EX（VRM/MMD 通用映射到 Toes）；左/右つま先 更多是 IK 目标，
-            // 但如果 VMD 只带动つま先 轨道，ComputeGoghLocal 会把它作为脚趾旋转的兜底。
-            { "左足先EX", HumanBodyBones.LeftToes },
-            { "右足先EX", HumanBodyBones.RightToes },
+            { "左つま先", HumanBodyBones.LeftToes },
+            { "右つま先", HumanBodyBones.RightToes },
             { "左親指０", HumanBodyBones.LeftThumbProximal },
             { "左親指１", HumanBodyBones.LeftThumbIntermediate },
             { "左親指２", HumanBodyBones.LeftThumbDistal },
@@ -163,18 +155,16 @@ namespace AvatarPoseEditor
             { "右ひざ", "右足" },
             { "左足首", "左ひざ" },
             { "右足首", "右ひざ" },
+            { "左つま先", "左足首" },
+            { "右つま先", "右足首" },
             { "左足D", "腰キャンセル左" },
             { "左ひざD", "左足D" },
             { "左足首D", "左ひざD" },
-            // 脚趾变形骨在源模型里跟的是 D 脚链；这里没有实现 append 变换，改挂到普通脚骨，
-            // 至少让脚趾随 VMD 的脚部旋转走（D 链通常没有轨道，旧写法会让脚趾基本不动）。
-            { "左足先EX", "左足首" },
+            { "左足先EX", "左足首D" },
             { "右足D", "腰キャンセル右" },
             { "右ひざD", "右足D" },
             { "右足首D", "右ひざD" },
-            { "右足先EX", "右足首" },
-            { "左つま先", "左足首" },
-            { "右つま先", "右足首" },
+            { "右足先EX", "右足首D" },
             { "左肩P", "上半身2" },
             { "右肩P", "上半身2" },
             { "左肩", "左肩P" },
@@ -226,12 +216,106 @@ namespace AvatarPoseEditor
         /// <summary>gogh 各骨骼 bindpose 世界朝向（W_B），运行时由 mesh.bindposes 标定。</summary>
         public static readonly Dictionary<HumanBodyBones, Quaternion> GoghWorld = new Dictionary<HumanBodyBones, Quaternion>();
 
+        /// <summary>gogh 各骨骼静止位置（AvatarRoot 本地空间），运行时由 mesh.bindposes 标定，供位置映射用。</summary>
+        public static readonly Dictionary<HumanBodyBones, Vector3> GoghRestPos = new Dictionary<HumanBodyBones, Vector3>();
+
         /// <summary>gogh 骨骼父子关系（HumanBodyBones → 父骨），运行时由 Transform.parent 反查。</summary>
         public static readonly Dictionary<HumanBodyBones, HumanBodyBones> GoghParent = new Dictionary<HumanBodyBones, HumanBodyBones>();
+
+        /// <summary>静止时各骨骼在 gogh 本地空间的旋转（Gogh T-pose bindpose），供历史逻辑使用。</summary>
+        public static readonly Dictionary<HumanBodyBones, Quaternion> RestLocal = new Dictionary<HumanBodyBones, Quaternion>();
+
+        /// <summary>MMD 零旋转（A-pose 对齐后）时的 gogh 局部静止旋转，关节面板的限幅零点。</summary>
+        public static readonly Dictionary<HumanBodyBones, Quaternion> RestAlignedLocal = new Dictionary<HumanBodyBones, Quaternion>();
+
+        /// <summary>MMD 零旋转时该骨在 AvatarRoot 局部空间的对齐朝向（RestAlign × W_B）。</summary>
+        public static readonly Dictionary<HumanBodyBones, Quaternion> RestAlignedWorld = new Dictionary<HumanBodyBones, Quaternion>();
+
+        /// <summary>手指骨（含拇指）在 delta 局部坐标系里的弯曲轴（由静止骨方向与手掌朝下法线算出）。</summary>
+        public static readonly Dictionary<HumanBodyBones, Vector3> FingerHingeLocal = new Dictionary<HumanBodyBones, Vector3>();
+
+        public static readonly Dictionary<HumanBodyBones, Vector3> FingerDirLocal = new Dictionary<HumanBodyBones, Vector3>();
+
+        public static readonly Dictionary<HumanBodyBones, Vector3> FingerPalmLocal = new Dictionary<HumanBodyBones, Vector3>();
+
+
+        // MMD 标准骨架是 A-pose（手指沿手臂向下倾斜约 36.4°，拇指另有自己的倾斜），Gogh 是 T-pose（手指水平）。
+        // 这组旋转把 Gogh 手部 rest 朝向映射到 MMD 标准 rest 朝向；手指的 MMD 局部旋转必须先按 R⁻¹ q R 共轭，
+        // 否则旋转轴仍停在 MMD 的 A-pose 手部坐标系里，手指就会绕偏掉的轴弯。
+        private static readonly Quaternion FingerRestAlignL = new Quaternion(0.0154f, 0.0051f, 0.3123f, 0.9498f);
+        private static readonly Quaternion FingerRestAlignR = new Quaternion(0.0154f, -0.0051f, -0.3123f, 0.9498f);
+        private static readonly Quaternion ThumbRestAlignL = new Quaternion(0.019f, -0.0516f, 0.3286f, 0.9429f);
+        private static readonly Quaternion ThumbRestAlignR = new Quaternion(0.019f, 0.0516f, -0.3286f, 0.9429f);
+
+        private static Quaternion GetFingerRestAlign(HumanBodyBones bone)
+        {
+            int num = (int)bone;
+            bool left = num < 39; // LeftThumbProximal(24)..LeftLittleDistal(38)
+            bool thumb = (num >= 24 && num <= 26) || (num >= 39 && num <= 41);
+            if (thumb)
+            {
+                return left ? ThumbRestAlignL : ThumbRestAlignR;
+            }
+            return left ? FingerRestAlignL : FingerRestAlignR;
+        }
+
+        /// <summary>
+        /// MMD 标准骨架是 A-pose（整条手臂+手掌沿水平向下约 36° 倾斜），Gogh 是 T-pose。
+        /// 对肩/上臂/前臂/手/手指统一在目标世界朝向上乘上这个 rest 对齐旋转，
+        /// 让 VMD 的 0 姿态和动作方向与标准 MMD 模型一致（之前只对齐了手指，手臂会整体差几十度）。
+        /// </summary>
+        /// <summary>暴露给位置映射 IK 使用的手部/上肢 rest 对齐旋转。</summary>
+        public static Quaternion RestAlignFor(HumanBodyBones bone)
+        {
+            return GetUpperLimbRestAlign(bone);
+        }
+
+        private static Quaternion GetUpperLimbRestAlign(HumanBodyBones bone)
+        {
+            switch (bone)
+            {
+            case HumanBodyBones.LeftShoulder:
+            case HumanBodyBones.LeftUpperArm:
+            case HumanBodyBones.LeftLowerArm:
+            case HumanBodyBones.LeftHand:
+                return FingerRestAlignL;
+            case HumanBodyBones.RightShoulder:
+            case HumanBodyBones.RightUpperArm:
+            case HumanBodyBones.RightLowerArm:
+            case HumanBodyBones.RightHand:
+                return FingerRestAlignR;
+            default:
+                if (IsFinger(bone))
+                {
+                    return GetFingerRestAlign(bone);
+                }
+                return Quaternion.identity;
+            }
+        }
 
         public static bool TryVrm(string boneName, out HumanBodyBones h)
         {
             return VrmToHuman.TryGetValue(boneName, out h);
+        }
+
+        private static Dictionary<HumanBodyBones, string> _humanToMmd;
+
+        /// <summary>Gogh HumanBodyBones → 对应 MMD 标准骨骼名（反向查 MmdToHuman）。</summary>
+        public static bool TryGetMmdName(HumanBodyBones bone, out string mmdName)
+        {
+            if (_humanToMmd == null)
+            {
+                Dictionary<HumanBodyBones, string> map = new Dictionary<HumanBodyBones, string>();
+                foreach (KeyValuePair<string, HumanBodyBones> kv in MmdToHuman)
+                {
+                    if (!map.ContainsKey(kv.Value))
+                    {
+                        map[kv.Value] = kv.Key;
+                    }
+                }
+                _humanToMmd = map;
+            }
+            return _humanToMmd.TryGetValue(bone, out mmdName);
         }
 
         /// <summary>MMD 旋转 → Unity 旋转：180° 绕 Y（翻转 x 与 z）。MMD 左手系 X=左/Z=朝观察者，Unity 右手系 X=右/Z=朝屏幕内。</summary>
@@ -239,13 +323,6 @@ namespace AvatarPoseEditor
         {
             return new Quaternion(-q.x, q.y, -q.z, q.w);
         }
-
-        /// <summary>
-        /// 标准 MMD 左/右つま先ＩＫ 的静止世界朝向（TDA / Default PMX 的 bone axis，已转换到 Unity 坐标）。
-        /// VMD 里的足尖ＩＫ rotation 是相对这根控制骨自身的 local axes，不是直接的世界轴；
-        /// 例如约 102° 的 local Y 旋转要共轭到世界 X 才是脚趾上下（而不是左右扭）。
-        /// </summary>
-        public static readonly Quaternion ToeIkTargetRest = new Quaternion(-0.501004f, -0.498849f, -0.501148f, 0.498994f);
 
         /// <summary>VRM→Unity 四元数：共轭 (x,y,z,w) → (-x,-y,-z,w)。</summary>
         public static Quaternion VrmToUnity(Quaternion q)
@@ -265,6 +342,20 @@ namespace AvatarPoseEditor
         /// <summary>
         /// 标定 gogh：记录每根骨骼的 bindpose 世界朝向 W_B 与父子关系。
         /// </summary>
+        /// <summary>保存 gogh 静止骨骼位置（AvatarRoot 本地空间）。</summary>
+        public static void SetupRestPositions(Dictionary<HumanBodyBones, Vector3> restPos)
+        {
+            GoghRestPos.Clear();
+            if (restPos == null)
+            {
+                return;
+            }
+            foreach (KeyValuePair<HumanBodyBones, Vector3> item in restPos)
+            {
+                GoghRestPos[item.Key] = item.Value;
+            }
+        }
+
         public static void SetupRetarget(Dictionary<HumanBodyBones, Quaternion> goghWorld, Dictionary<HumanBodyBones, HumanBodyBones> goghParent)
         {
             GoghWorld.Clear();
@@ -277,39 +368,125 @@ namespace AvatarPoseEditor
             {
                 GoghParent[kv.Key] = kv.Value;
             }
+            RestLocal.Clear();
+            RestAlignedLocal.Clear();
+            RestAlignedWorld.Clear();
+            foreach (KeyValuePair<HumanBodyBones, Quaternion> kv in GoghWorld)
+            {
+                HumanBodyBones bone = kv.Key;
+                if (GoghParent.TryGetValue(bone, out HumanBodyBones pb) && GoghWorld.TryGetValue(pb, out Quaternion pw))
+                {
+                    RestLocal[bone] = Quaternion.Inverse(pw) * kv.Value;
+                }
+                else
+                {
+                    RestLocal[bone] = kv.Value;
+                }
+                Quaternion alignedWorld = GetUpperLimbRestAlign(bone) * kv.Value;
+                RestAlignedWorld[bone] = alignedWorld;
+                if (GoghParent.TryGetValue(bone, out HumanBodyBones apb) && GoghWorld.TryGetValue(apb, out Quaternion apw))
+                {
+                    Quaternion parentAligned = GetUpperLimbRestAlign(apb) * apw;
+                    RestAlignedLocal[bone] = Quaternion.Inverse(parentAligned) * alignedWorld;
+                }
+                else
+                {
+                    RestAlignedLocal[bone] = alignedWorld;
+                }
+            }
         }
 
         /// <summary>
-        /// 把 gogh 手臂骨的 W_B 校正到 TDA 式源模型的 A-pose 静止段方向。
-        /// 源方向来自 TDA PMX 静止位置（左/右：肩→上臂、上臂→肘、肘→腕、腕→中指根），
-        /// 已换算到 gogh 的 root-local（MMD X/Z 翻转）坐标。
-        /// 只改重定向用 GoghWorld，不改 _bindPoseLocal，所以 T-pose 按钮仍是原 T-pose。
+        /// 标定手指弯曲轴：用每根指骨的静止方向与手掌法线（T-pose 手心朝下）求铰链轴；
+        /// 拇指用自己拇指骨的静止方向单独算，不套用四指的 ±Z 轴。
         /// </summary>
-        public static void ApplyArmAposeCorrection(Dictionary<HumanBodyBones, Quaternion> world, Dictionary<HumanBodyBones, Vector3> bindPositions)
+        public static void SetupFingerHinges(Dictionary<HumanBodyBones, Transform> boneMap)
         {
-            ApplyArmApose(world, bindPositions, HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm, new Vector3(-0.96864f, -0.24808f, -0.01353f));
-            ApplyArmApose(world, bindPositions, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, new Vector3(-0.79422f, -0.60751f, -0.01203f));
-            ApplyArmApose(world, bindPositions, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, new Vector3(-0.79627f, -0.60467f, 0.01825f));
-            ApplyArmApose(world, bindPositions, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, new Vector3(-0.79950f, -0.59768f, 0.05988f));
-            ApplyArmApose(world, bindPositions, HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, new Vector3(0.96864f, -0.24808f, -0.01353f));
-            ApplyArmApose(world, bindPositions, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, new Vector3(0.79422f, -0.60751f, -0.01203f));
-            ApplyArmApose(world, bindPositions, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, new Vector3(0.79627f, -0.60467f, 0.01825f));
-            ApplyArmApose(world, bindPositions, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, new Vector3(0.79950f, -0.59768f, 0.05988f));
+            FingerHingeLocal.Clear();
+            FingerDirLocal.Clear();
+            FingerPalmLocal.Clear();
+            if (boneMap == null)
+            {
+                return;
+            }
+            foreach (KeyValuePair<HumanBodyBones, Transform> kv in boneMap)
+            {
+                HumanBodyBones bone = kv.Key;
+                Transform t = kv.Value;
+                if (!IsFinger(bone) || t == null)
+                {
+                    continue;
+                }
+                if (!GoghWorld.TryGetValue(bone, out Quaternion wb))
+                {
+                    continue;
+                }
+                Vector3 palmNormal = Vector3.down;
+                Vector3 dir = Vector3.zero;
+                HumanBodyBones next;
+                if (TryFingerNext(bone, out next) && boneMap.TryGetValue(next, out Transform nextT) && nextT != null)
+                {
+                    dir = wb * nextT.localPosition;
+                }
+                if (dir.sqrMagnitude < 1e-10f && t.childCount > 0)
+                {
+                    dir = wb * t.GetChild(0).localPosition;
+                }
+                if (dir.sqrMagnitude < 1e-10f)
+                {
+                    continue;
+                }
+                dir.Normalize();
+                Vector3 hinge = Vector3.Cross(dir, palmNormal);
+                if (hinge.sqrMagnitude < 1e-6f)
+                {
+                    hinge = (bone == HumanBodyBones.LeftHand ? Vector3.forward : Vector3.forward)
+                        * ((bone == HumanBodyBones.LeftThumbProximal || bone == HumanBodyBones.LeftThumbIntermediate || bone == HumanBodyBones.LeftThumbDistal
+                            || bone == HumanBodyBones.LeftIndexProximal || bone == HumanBodyBones.LeftIndexIntermediate || bone == HumanBodyBones.LeftIndexDistal
+                            || bone == HumanBodyBones.LeftMiddleProximal || bone == HumanBodyBones.LeftMiddleIntermediate || bone == HumanBodyBones.LeftMiddleDistal
+                            || bone == HumanBodyBones.LeftRingProximal || bone == HumanBodyBones.LeftRingIntermediate || bone == HumanBodyBones.LeftRingDistal
+                            || bone == HumanBodyBones.LeftLittleProximal || bone == HumanBodyBones.LeftLittleIntermediate || bone == HumanBodyBones.LeftLittleDistal) ? 1f : -1f);
+                }
+                hinge.Normalize();
+                Quaternion invWb = Quaternion.Inverse(wb);
+                FingerHingeLocal[bone] = invWb * hinge;
+                FingerDirLocal[bone] = invWb * dir;
+                FingerPalmLocal[bone] = invWb * palmNormal;
+            }
         }
 
-        private static void ApplyArmApose(Dictionary<HumanBodyBones, Quaternion> world, Dictionary<HumanBodyBones, Vector3> bindPositions,
-            HumanBodyBones bone, HumanBodyBones child, Vector3 sourceDirection)
+        public static bool IsFinger(HumanBodyBones bone)
         {
-            if (world == null || bindPositions == null) return;
-            if (!world.TryGetValue(bone, out Quaternion w)) return;
-            if (!bindPositions.TryGetValue(bone, out Vector3 p0) || !bindPositions.TryGetValue(child, out Vector3 p1)) return;
-            Vector3 targetDirection = p1 - p0;
-            if (targetDirection.sqrMagnitude < 1e-8f) return;
-            targetDirection.Normalize();
-            Quaternion fix = Quaternion.FromToRotation(targetDirection, sourceDirection.normalized);
-            world[bone] = fix * w;
-            Log.Msg("[APE] arm A-pose fix " + bone + " angle=" + Quaternion.Angle(Quaternion.identity, fix).ToString("F1")
-                + " targetDir=" + targetDirection + " sourceDir=" + sourceDirection);
+            int num = (int)bone;
+            return (num >= 24 && num <= 53);
+        }
+
+        private static bool TryFingerNext(HumanBodyBones bone, out HumanBodyBones next)
+        {
+            switch (bone)
+            {
+            case HumanBodyBones.LeftThumbProximal: next = HumanBodyBones.LeftThumbIntermediate; return true;
+            case HumanBodyBones.LeftThumbIntermediate: next = HumanBodyBones.LeftThumbDistal; return true;
+            case HumanBodyBones.LeftIndexProximal: next = HumanBodyBones.LeftIndexIntermediate; return true;
+            case HumanBodyBones.LeftIndexIntermediate: next = HumanBodyBones.LeftIndexDistal; return true;
+            case HumanBodyBones.LeftMiddleProximal: next = HumanBodyBones.LeftMiddleIntermediate; return true;
+            case HumanBodyBones.LeftMiddleIntermediate: next = HumanBodyBones.LeftMiddleDistal; return true;
+            case HumanBodyBones.LeftRingProximal: next = HumanBodyBones.LeftRingIntermediate; return true;
+            case HumanBodyBones.LeftRingIntermediate: next = HumanBodyBones.LeftRingDistal; return true;
+            case HumanBodyBones.LeftLittleProximal: next = HumanBodyBones.LeftLittleIntermediate; return true;
+            case HumanBodyBones.LeftLittleIntermediate: next = HumanBodyBones.LeftLittleDistal; return true;
+            case HumanBodyBones.RightThumbProximal: next = HumanBodyBones.RightThumbIntermediate; return true;
+            case HumanBodyBones.RightThumbIntermediate: next = HumanBodyBones.RightThumbDistal; return true;
+            case HumanBodyBones.RightIndexProximal: next = HumanBodyBones.RightIndexIntermediate; return true;
+            case HumanBodyBones.RightIndexIntermediate: next = HumanBodyBones.RightIndexDistal; return true;
+            case HumanBodyBones.RightMiddleProximal: next = HumanBodyBones.RightMiddleIntermediate; return true;
+            case HumanBodyBones.RightMiddleIntermediate: next = HumanBodyBones.RightMiddleDistal; return true;
+            case HumanBodyBones.RightRingProximal: next = HumanBodyBones.RightRingIntermediate; return true;
+            case HumanBodyBones.RightRingIntermediate: next = HumanBodyBones.RightRingDistal; return true;
+            case HumanBodyBones.RightLittleProximal: next = HumanBodyBones.RightLittleIntermediate; return true;
+            case HumanBodyBones.RightLittleIntermediate: next = HumanBodyBones.RightLittleDistal; return true;
+            default: next = HumanBodyBones.LastBone; return false;
+            }
         }
 
         /// <summary>
@@ -317,6 +494,12 @@ namespace AvatarPoseEditor
         /// 世界空间重定向 + identity rest，无需逐骨硬编码朝向。
         /// </summary>
         public static Dictionary<HumanBodyBones, Quaternion> ComputeGoghLocal(Dictionary<string, Quaternion> mmdLocal)
+        {
+            return ComputeGoghLocalFromWorld(ComputeGoghWorld(mmdLocal));
+        }
+
+        /// <summary>MMD 局部旋转 → gogh 各骨骼的目标世界朝向（bindpose 空间）：W_gogh = W_mmd · W_B。</summary>
+        public static Dictionary<HumanBodyBones, Quaternion> ComputeGoghWorld(Dictionary<string, Quaternion> mmdLocal)
         {
             // 1) 沿 MMD 层级累加世界朝向（翻 z 每个局部旋转）
             Dictionary<string, Quaternion> mmdWorld = new Dictionary<string, Quaternion>();
@@ -333,30 +516,31 @@ namespace AvatarPoseEditor
                 }
             }
 
-            // 2) 映射到 gogh 世界朝向：W_gogh = W_mmd · W_B
+            // 2) 映射到 gogh 世界朝向：W_gogh = W_mmd · RestAlign · W_B
+            return ComputeGoghWorldFromMmdWorld(mmdWorld);
+        }
+
+        /// <summary>用已求解的虚拟 MMD 世界旋转（含 PMX 付与旋转/IK 结果）映射到 Gogh 世界朝向。</summary>
+        public static Dictionary<HumanBodyBones, Quaternion> ComputeGoghWorldFromMmdWorld(Dictionary<string, Quaternion> mmdWorld)
+        {
             Dictionary<HumanBodyBones, Quaternion> goghWorld = new Dictionary<HumanBodyBones, Quaternion>();
+            if (mmdWorld == null)
+            {
+                return goghWorld;
+            }
             foreach (KeyValuePair<string, HumanBodyBones> kv in MmdToHuman)
             {
                 if (!mmdWorld.TryGetValue(kv.Key, out Quaternion mw)) continue;
                 if (!GoghWorld.TryGetValue(kv.Value, out Quaternion wb)) continue;
-                goghWorld[kv.Value] = mw * wb;
+                Quaternion align = GetUpperLimbRestAlign(kv.Value);
+                goghWorld[kv.Value] = mw * align * wb;
             }
+            return goghWorld;
+        }
 
-            // 脚趾兜底：有些 VMD 没有 足先EX 轨道，只把脚趾骨叫 つま先。没有 足先EX 时用它。
-            if (!goghWorld.ContainsKey(HumanBodyBones.LeftToes) && mmdLocal.ContainsKey("左つま先")
-                && mmdWorld.TryGetValue("左つま先", out Quaternion leftToeWorld)
-                && GoghWorld.TryGetValue(HumanBodyBones.LeftToes, out Quaternion leftToeBind))
-            {
-                goghWorld[HumanBodyBones.LeftToes] = leftToeWorld * leftToeBind;
-            }
-            if (!goghWorld.ContainsKey(HumanBodyBones.RightToes) && mmdLocal.ContainsKey("右つま先")
-                && mmdWorld.TryGetValue("右つま先", out Quaternion rightToeWorld)
-                && GoghWorld.TryGetValue(HumanBodyBones.RightToes, out Quaternion rightToeBind))
-            {
-                goghWorld[HumanBodyBones.RightToes] = rightToeWorld * rightToeBind;
-            }
-
-            // 3) 转回 local：local = parent(W_gogh)⁻¹ · W_gogh
+        /// <summary>gogh 世界朝向 → 相对父骨的 local 旋转。</summary>
+        public static Dictionary<HumanBodyBones, Quaternion> ComputeGoghLocalFromWorld(Dictionary<HumanBodyBones, Quaternion> goghWorld)
+        {
             Dictionary<HumanBodyBones, Quaternion> result = new Dictionary<HumanBodyBones, Quaternion>();
             foreach (KeyValuePair<HumanBodyBones, Quaternion> kv in goghWorld)
             {

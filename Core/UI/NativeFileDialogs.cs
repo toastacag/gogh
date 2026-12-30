@@ -49,6 +49,14 @@ namespace AvatarPoseEditor
                 "选择动作数据文件", "vmd");
         }
 
+        /// <summary>弹出「打开文件」对话框选镜头数据文件（含相机段的 VMD），返回路径（取消/失败返回空字符串）。</summary>
+        public static string OpenCameraFile(string initialDir)
+        {
+            return OpenFile(initialDir,
+                "镜头数据 (*.vmd)\0*.vmd\0所有文件 (*.*)\0*.*\0\0",
+                "选择镜头文件", "vmd");
+        }
+
         /// <summary>弹出「打开文件」对话框选音乐文件，返回路径（取消/失败返回空字符串）。</summary>
         public static string OpenAudioFile(string initialDir)
         {

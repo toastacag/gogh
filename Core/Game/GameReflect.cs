@@ -205,6 +205,36 @@ namespace AvatarPoseEditor
             return name == simpleName || name.EndsWith("." + simpleName, StringComparison.Ordinal);
         }
 
+        /// <summary>按全名找类型，再按简单名调静态方法（公开/私有）。</summary>
+        public static object CallStaticMethod(string typeFullName, string simpleName, object[] args)
+        {
+            if (string.IsNullOrEmpty(typeFullName))
+            {
+                return null;
+            }
+            try
+            {
+                Type t = SyncFindType(typeFullName);
+                if (t == null)
+                {
+                    return null;
+                }
+                BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo[] methods = t.GetMethods(flags);
+                for (int i = 0; i < methods.Length; i++)
+                {
+                    if (NameMatches(methods[i].Name, simpleName))
+                    {
+                        return methods[i].Invoke(null, args);
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
         /// <summary>调 IVariableReader&lt;T&gt;.Read()。</summary>
         public static object InvokeReaderRead(object reader)
         {

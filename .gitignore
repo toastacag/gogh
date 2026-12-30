@@ -1,19 +1,10 @@
-# Build outputs
-AvatarPoseEditor.dll
-*.dll
-*.pdb
-*.mdb
-refs.rsp
-release/
-
-# IDE / local generated files
-.vs/
+# 构建输出
 bin/
+bin_noinertia/
 obj/
-*.user
+refs.rsp
 
-# Local backups / reference material (if the repo root later includes workspace folders)
-backups/
-friend_branch_*/
-PmxProbe/
-*.log
+# IDE
+.vs/
+*.user
+*.suo

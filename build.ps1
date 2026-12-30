@@ -18,7 +18,7 @@ if ($Release) {
     $out = Join-Path $releaseDir "AvatarPoseEditor.dll"
 }
 
-$src = Get-ChildItem -LiteralPath $base -Filter *.cs | Select-Object -ExpandProperty FullName
+$src = Get-ChildItem -LiteralPath $base -Filter *.cs -Recurse | Where-Object { $_.FullName -notmatch '\\(obj|bin|_decompiled_backup)\\' } | Select-Object -ExpandProperty FullName
 
 $refs = New-Object System.Collections.Generic.List[string]
 foreach ($d in (Get-ChildItem -LiteralPath $net6 -Filter *.dll)) {
