@@ -6,14 +6,15 @@
 ## 特别鸣谢
 
 - **tototoasta**：AvatarPoseEditor 0.7.0 原作者（本工程由其 DLL 反编译重建）。
-- **伞（luminelcy）**：本版本绝大部分底层能力的作者，具体包括：
+- **toastacag**：本 mod 底层逻辑与 Gogh 骨架重建的作者（MMD→Gogh 骨骼映射、虚拟骨架重定向、姿态编辑、VMD 播放、音乐同步等基础能力），以及本次的 UI 重构与名字识别。
+- **伞（luminelcy）**：在底层逻辑之上完成的修复与增强，具体包括：
   - **镜头导入**：VMD 相机段的完整解析与播放——`VmdParser` 新增相机关键帧解析与 `SampleCamera`（位置/旋转/距离/FOV 按贝塞尔曲线插值）；新增 `PoseEditor.Camera.cs`（`StageCameraState` 接管/还原主相机，禁用 `CinemachineBrain` 与 `RoomCameraController`，MMD→Unity 相机坐标换算，透视/正交与 FOV 支持，相机比例/绑定/偏移持久化）；`NativeFileDialogs.OpenCameraFile` 文件对话框；`RetargetConfig` 相机字段；`Il2CppCinemachine` 引用。
   - **表情操作**：绕过 `AvatarBlendShapeProxy` 的直控表情驱动——`DirectFaceDriver` 的形变 Group/IsNotExclusive 元数据；`FaceExpressionPatch`（`MmdFaceMap`）的 VMD morph → Gogh blendshape 映射；`PoseEditor.Face` 直接写 `SkinnedMeshRenderer` 权重（同组互斥规则）；手动表情面板、映射比例调试、morph 编辑器、形变选择器与各类静态预览（`FaceMap`/`FacePicker`/`Preview`）；`FaceShapeMeta` 的 111 个逻辑形变元数据。
-  - **虚拟控件映射的骨骼修复**：MMD 虚拟骨架重定向——`BoneMapper` 的 MMD→Gogh 骨骼映射、静止位置标定、手指铰链；`MmdSkeleton` 的虚拟 MMD 骨架正向运动学；`PoseEditor.Retarget` 的四肢 IK 重定向、旋转死区/角度限幅、位置映射、惯性、手臂避让、地板约束与关节轴限幅；`RetargetConfig` 的配置持久化。
+  - **后期虚拟控件映射的骨骼修复**：在 toastacag 完成的虚拟骨架重定向基础上，修复骨骼映射/关节约束相关的 bug。
 
 ## 本次更新（UI 与名字识别）
 
-在伞的底层能力之上，本次做了 UI 与交互层的重构与增强：
+在底层逻辑之上，本次做了 UI 与交互层的重构与增强：
 
 - **底部停靠式主面板**：模型操作 / 镜头 / 骨骼 / 表情 / 音乐 五个可折叠小窗，标签页切换，默认收起；面板外提供拖动把手与退出按钮。
 - **镜头控件整合进 UI**：新增「镜头」窗（导入镜头/清空、绑定开关、播放镜头、比例、Y 偏移），并接入底部布局。
