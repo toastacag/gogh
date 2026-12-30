@@ -21,5 +21,8 @@
 ## 特别鸣谢
 
 - **tototoasta**：AvatarPoseEditor 0.7.0 原作者。
-- **toastacag**：本 mod 底层逻辑与 Gogh 骨架重建的作者，除表情外的所有功能，以及本次 UI 重构与名字识别。
-- **伞**：表情操作（绕过 proxy 的直控表情驱动、VMD morph 映射、表情面板与预览）。
+- **toastacag**：本 mod 底层逻辑与 Gogh 骨架重建的作者，以及姿态编辑、VMD 播放、音乐同步、多模型、UI 重构与名字识别。
+- **伞**：
+  - **表情操作**：绕过 AvatarBlendShapeProxy 的直控表情驱动（VMD morph 映射、表情面板与预览）。
+  - **镜头导入**：VMD 相机段解析与播放、相机接管/还原、MMD→Unity 坐标换算。
+  - **重定向**：MMD 虚拟骨架 + 四肢 IK 重定向与骨骼修复。
