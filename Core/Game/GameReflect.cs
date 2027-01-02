@@ -196,6 +196,48 @@ namespace AvatarPoseEditor
             return null;
         }
 
+        /// <summary>同 CallMethod，但成功返回 null，失败/异常返回错误描述字符串（用于需要确认是否真的调通的场景，如联机发送）。</summary>
+        public static string CallMethodError(object obj, string simpleName, object[] args)
+        {
+            if (obj == null)
+            {
+                return "对象为 null";
+            }
+            try
+            {
+                BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo found = null;
+                MethodInfo[] methods = obj.GetType().GetMethods(flags);
+                for (int i = 0; i < methods.Length; i++)
+                {
+                    if (NameMatches(methods[i].Name, simpleName)) { found = methods[i]; break; }
+                }
+                if (found == null)
+                {
+                    Type[] ifs = obj.GetType().GetInterfaces();
+                    for (int j = 0; j < ifs.Length && found == null; j++)
+                    {
+                        MethodInfo[] ims = ifs[j].GetMethods(flags);
+                        for (int k = 0; k < ims.Length; k++)
+                        {
+                            if (NameMatches(ims[k].Name, simpleName)) { found = ims[k]; break; }
+                        }
+                    }
+                }
+                if (found == null)
+                {
+                    return "找不到方法 " + simpleName + "（类型=" + obj.GetType().FullName + "）";
+                }
+                found.Invoke(obj, args);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                string inner = ex.InnerException != null ? " / inner: " + ex.InnerException.GetType().Name + ": " + ex.InnerException.Message : "";
+                return "异常 " + ex.GetType().Name + ": " + ex.Message + inner;
+            }
+        }
+
         private static bool NameMatches(string name, string simpleName)
         {
             if (string.IsNullOrEmpty(name))

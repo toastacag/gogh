@@ -25,6 +25,7 @@ namespace AvatarPoseEditor
         private static Sprite _btnPrimarySprite;
         private static Sprite _btnSecondarySprite;
         private static bool _btnSpritesTried;
+        private static Sprite _entrySprite;
 
         public static bool IsNull(UnityEngine.Object o) => (UnityEngine.Object)(object)o == (UnityEngine.Object)null;
 
@@ -54,7 +55,11 @@ namespace AvatarPoseEditor
             try
             {
                 GameObject g = GameObject.Find("SceneContext/CommonCanvas/UIPartsGroup/Body/P_RoomCenterLeftMenuObject");
-                if (g != null && g.activeInHierarchy) return FindDeep(g.transform, "Body");
+                if (g != null && g.activeInHierarchy)
+                {
+                    Transform body = FindDeep(g.transform, "Body");
+                    if (body != null && body.gameObject.activeInHierarchy) return body;
+                }
             }
             catch { }
             try
@@ -68,8 +73,7 @@ namespace AvatarPoseEditor
                     if (!go.activeInHierarchy) continue;
                     try { var sc = go.scene; if (!sc.IsValid() || !sc.isLoaded) continue; } catch { }
                     Transform body = FindDeep(go.transform, "Body");
-                    if (body != null) return body;
-                    return go.transform;
+                    if (body != null && body.gameObject.activeInHierarchy) return body;
                 }
             }
             catch { }
@@ -123,6 +127,40 @@ namespace AvatarPoseEditor
             return false;
         }
 
+        /// <summary>入口按钮状态探测：打印菜单 Body 与「姿态mod」按钮的真实状态（用于定位按钮不显示）。</summary>
+        [System.Diagnostics.Conditional("APE_DEBUG")]
+        public static void DumpEntryButtonState(string when)
+        {
+            try
+            {
+                Transform body = FindMenuBody();
+                string bodyInfo = "无";
+                if (body != null)
+                {
+                    CanvasGroup cg = body.GetComponentInParent<CanvasGroup>();
+                    bodyInfo = "activeInHierarchy=" + body.gameObject.activeInHierarchy
+                             + " cgAlpha=" + (cg != null ? cg.alpha.ToString("0.00") : "无")
+                             + " children=" + body.childCount;
+                }
+                string btnInfo = "无";
+                if (body != null)
+                {
+                    for (int i = 0; i < body.childCount; i++)
+                    {
+                        Transform c = body.GetChild(i);
+                        if (c != null && c.name == "APE_PoseButton")
+                        {
+                            btnInfo = "activeInHierarchy=" + c.gameObject.activeInHierarchy
+                                    + " selfActive=" + c.gameObject.activeSelf;
+                            break;
+                        }
+                    }
+                }
+                Log.Msg("[APE-PROBE] " + when + " | 菜单Body=" + bodyInfo + " | 姿态按钮=" + btnInfo);
+            }
+            catch (Exception ex) { Log.Warning("[APE-PROBE] 异常: " + ex.Message); }
+        }
+
         private static Transform FindMenuBodyLight()
         {
             try
@@ -137,7 +175,7 @@ namespace AvatarPoseEditor
                 if (g != null && g.activeInHierarchy)
                 {
                     Transform body = g.transform.Find("Body");
-                    if (body != null) return body;
+                    if (body != null && body.gameObject.activeInHierarchy) return body;
                 }
             }
             catch { }
@@ -341,6 +379,24 @@ namespace AvatarPoseEditor
             StripLogic(go);
             try { go.transform.SetAsLastSibling(); } catch { }
 
+            // 用自定义图标替换克隆自「拍摄」按钮的图片
+            try
+            {
+                Image entryImg = go.GetComponentInChildren<Image>(true);
+                if (entryImg != null)
+                {
+                    Sprite entry = EntrySprite();
+                    if (entry != null)
+                    {
+                        entryImg.sprite = entry;
+                        entryImg.type = Image.Type.Simple;
+                        entryImg.color = Color.white;
+                        entryImg.preserveAspect = true;
+                    }
+                }
+            }
+            catch { }
+
             TextMeshProUGUI tmp = go.GetComponentInChildren<TextMeshProUGUI>(true);
             if (tmp != null)
             {
@@ -365,6 +421,41 @@ namespace AvatarPoseEditor
             EnsureEntryVisible(menuBody, snapTpl, go);
             Log.Msg("[AvatarPoseEditor] 已添加原生入口按钮（挂到 " + (menuBody != null ? menuBody.name : "?") + " 末尾）");
             return btn;
+        }
+
+        /// <summary>入口按钮自定义图标（Assets/pose_button.png 内嵌资源）。</summary>
+        private static Sprite EntrySprite()
+        {
+            if (_entrySprite != null) return _entrySprite;
+            try
+            {
+                Assembly asm = Assembly.GetExecutingAssembly();
+                using (Stream st = asm.GetManifestResourceStream("AvatarPoseEditor.Assets.pose_button.png"))
+                {
+                    if (st == null) return null;
+                    byte[] bytes = new byte[st.Length];
+                    int read = 0;
+                    while (read < bytes.Length)
+                    {
+                        int n = st.Read(bytes, read, bytes.Length - read);
+                        if (n <= 0) break;
+                        read += n;
+                    }
+                    Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, true);
+                    if (!ImageConversion.LoadImage(tex, bytes)) return null;
+                    tex.name = "pose_button.png";
+                    tex.hideFlags = HideFlags.HideAndDontSave;
+                    tex.filterMode = FilterMode.Trilinear;
+                    tex.Apply(false, true);
+                    Sprite sp = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height),
+                        new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.zero);
+                    if (sp != null) sp.hideFlags = HideFlags.HideAndDontSave;
+                    _entrySprite = sp;
+                    return sp;
+                }
+            }
+            catch { }
+            return null;
         }
 
         /// <summary>把左侧菜单容器加高一行，避免新增的第 6 个按钮被固定高度/遮罩裁掉。</summary>

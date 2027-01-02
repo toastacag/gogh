@@ -449,6 +449,7 @@ private void ImportMusic()
             DisposeMusicHandle();
             _musicDiscardResult = false;
             _musicName = Path.GetFileName(path);
+            KeepMusicCopy(path);   // 联机同步：留一份到 music/ 供按名匹配（PoseEditor.Sync.cs）
             try
             {
                 // 复制到纯 ASCII 临时路径再加载，避开路径里的特殊/私有区字符
@@ -534,6 +535,22 @@ private void ImportMusic()
             }
             return null;
         }
+/// <summary>联机同步：把导入的音乐额外留一份到 music/ 目录，供按文件名匹配（PoseEditor.Sync.cs 使用）。</summary>
+private void KeepMusicCopy(string sourcePath)
+{
+    try
+    {
+        EnsurePoseDir();
+        string dir = Path.Combine(_poseDir, "music");
+        Directory.CreateDirectory(dir);
+        string dest = Path.Combine(dir, Path.GetFileName(sourcePath));
+        if (!string.Equals(dest, sourcePath, StringComparison.OrdinalIgnoreCase))
+        {
+            File.Copy(sourcePath, dest, true);
+        }
+    }
+    catch { }
+}
 private void ClearMusic()
         {
             // 若仍在异步加载，不丢弃任务：等它完成后由 TickMusicLoad 释放句柄并丢弃结果。

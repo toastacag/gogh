@@ -38,6 +38,7 @@
 		<Compile Include="Editor\PoseEditor.FacePicker.cs" />
 		<Compile Include="Editor\PoseEditor.Preview.cs" />
 		<Compile Include="Editor\PoseEditor.Retarget.cs" />
+		<Compile Include="Editor\PoseEditor.Sync.cs" />
 		<Compile Include="Editor\PoseEditor.Inertia.cs" />
 		<Compile Include="Editor\PoseEditor.ArmAvoidance.cs" />
 		<Compile Include="Core\UI\Ui.cs" />
@@ -50,10 +51,12 @@
 		<Compile Include="MMDLoader\RetargetConfig.cs" />
 		<EmbeddedResource Include="Assets\T_Button_Primary.png" LogicalName="AvatarPoseEditor.Assets.T_Button_Primary.png" />
 		<EmbeddedResource Include="Assets\T_Button_Secondary.png" LogicalName="AvatarPoseEditor.Assets.T_Button_Secondary.png" />
+		<EmbeddedResource Include="Assets\pose_button.png" LogicalName="AvatarPoseEditor.Assets.pose_button.png" />
 	</ItemGroup>
 	<ItemGroup>
 		<Reference Include="MelonLoader"><HintPath>$(_GameDir)\MelonLoader\net6\MelonLoader.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="Il2CppInterop.Runtime"><HintPath>$(_GameDir)\MelonLoader\net6\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+		<Reference Include="0Harmony"><HintPath>$(_GameDir)\MelonLoader\net6\0Harmony.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="Il2Cppmscorlib"><HintPath>$(_IA)\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="UnityEngine"><HintPath>$(_IA)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="UnityEngine.CoreModule"><HintPath>$(_IA)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>

@@ -215,7 +215,7 @@ private int _exprDragBucket = -1;
             mlr.anchorMax = new Vector2(0f, 1f);
             mlr.pivot = new Vector2(0f, 1f);
             mlr.anchoredPosition = new Vector2(GroupWModel + DockGap, 6f);
-            mlr.sizeDelta = new Vector2(ModelListWidth, 160f);
+            mlr.sizeDelta = new Vector2(ModelListWidth + SyncColWidth, 160f);
             _modelListRoot.SetActive(false);
 
             // 面板外拖动把手 + 退出按钮（放在模型操作上方；复用按钮素材，中间打 :::）
@@ -284,7 +284,7 @@ private int _exprDragBucket = -1;
             x += GroupWModel;
             if (_modelListRoot != null && _modelListRoot.activeSelf)
             {
-                x += ModelListWidth + DockGap;
+                x += ModelListWidth + SyncColWidth + DockGap;
             }
             if (!_camCollapsed)
             {
@@ -966,7 +966,7 @@ private void TryCreateEntryButton(bool light = false)
             if (_entryButtonCreated) return;
             try
             {
-                Button btn = NativeUi.AddEntryButton("摆姿势", () => OpenPanelFromEntry(), light);
+                Button btn = NativeUi.AddEntryButton("姿态mod", () => OpenPanelFromEntry(), light);
                 if (btn != null)
                 {
                     _entryButtonCreated = true;
@@ -1105,9 +1105,11 @@ private void RefreshModelList()
                 int slot = i;
                 string name = items[i].Name;
                 bool hasMotion = _modelMotions.TryGetValue(captured, out ModelMotion mm) && mm != null && (mm.HasMotionData || mm.Motion != null);
+                // 名字按钮保持原宽；「同步/跟跳」按钮单独占右侧一列（见 PoseEditor.Sync.cs）
                 Button b = NativeUi.CreateButton(_modelListRoot.transform, hasMotion, "ModelBtn" + slot, name, 14f, new Vector2(0f, -slot * 34f), new Vector2(ModelListWidth - 6f, 32f), () => SelectModelRoot(captured, name), out _);
                 _modelButtons.Add(b.gameObject);
             }
+            SyncOnModelListRefreshed(items);   // 联机同步：加同步/跟跳按钮 + 置灰
             SetStatus("已刷新模型列表: " + items.Count + " 个角色");
         }
 private void ClearModelButtons()

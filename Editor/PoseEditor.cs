@@ -44,6 +44,7 @@ private readonly List<BoneEdit> _redo = new List<BoneEdit>();
 private const int MaxUndo = 200;
 private float _nextLocate;
 private float _nextMotionPrune;
+private float _nextProbe;
 private bool _showRings = true;
 // 骨骼点层显隐开关
         private bool _showBones = true;
@@ -57,6 +58,21 @@ private string _poseDir;
 
         public void Update()
         {
+            // 入口按钮探测：每 3 秒打印一次菜单/按钮真实状态
+            if (Time.unscaledTime >= _nextProbe)
+            {
+                _nextProbe = Time.unscaledTime + 3f;
+                NativeUi.DumpEntryButtonState("t=" + ((int)Time.unscaledTime));
+            }
+
+            // 联机同步：收包/定位/远程渲染不依赖 UI，尽早启动（装 mod 即可看到同步者动作）
+            if (AvatarLocator.IsNull(AvatarRoot) && Time.unscaledTime >= _nextLocate)
+            {
+                _nextLocate = Time.unscaledTime + 2f;
+                Locate();
+            }
+            SyncTick();   // 联机同步（见 PoseEditor.Sync.cs）
+
             if (!_uiBuilt)
             {
                 // 完整 UI 在点击原生入口按钮时才构建，避免启动时截断游戏加载
@@ -99,11 +115,6 @@ private string _poseDir;
             {
                 _nextMotionPrune = Time.unscaledTime + 5f;
                 PruneStaleMotions();
-            }
-            if (AvatarLocator.IsNull(AvatarRoot) && Time.unscaledTime >= _nextLocate)
-            {
-                _nextLocate = Time.unscaledTime + 2f;
-                Locate();
             }
             HandleDockDrag();
             HandleAllPanelDrag();

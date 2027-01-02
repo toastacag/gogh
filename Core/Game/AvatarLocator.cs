@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppProject.NetWork;
 using Il2CppSteamworks;
 using UnityEngine;
 using UnityEngine.UI;
@@ -496,7 +497,7 @@ namespace AvatarPoseEditor
             }
         }
 
-        private static ulong GetLocalSteamId()
+        public static ulong GetLocalSteamId()
         {
             try
             {
@@ -515,7 +516,6 @@ namespace AvatarPoseEditor
             }
             return 0;
         }
-
         /// <summary>本地玩家自己的 Steam 昵称（SteamFriends.GetPersonaName）。</summary>
         private static string GetLocalSteamName()
         {
@@ -533,6 +533,36 @@ namespace AvatarPoseEditor
                 Log.Warning("[APE-NAME] GetPersonaName 异常: " + ex.Message);
             }
             return "";
+        }
+
+        /// <summary>联机同步：暴露房间网络会话 SteamNetworkSessionManager（PoseEditor.Sync.cs 使用）。
+        /// 必须 TryCast 到具体类型，否则 GetType() 只会返回 UnityEngine.MonoBehaviour 基类型，
+        /// 反射找不到 SendMessageToAll/SendMessageToUser/GetMyId/IsJoinedRoom。</summary>
+        public static object GetRoomNetworkSession()
+        {
+            // 已有有效缓存（具体类型包装）直接返回
+            if (_networkSession != null && !IsNull(_networkSource)) return _networkSession;
+            // 首选：按真实类型名找，并 cast 到具体类型
+            try
+            {
+                MonoBehaviour mb = GameReflect.FindBehaviourByTrueName("SteamNetworkSessionManager");
+                if (!IsNull(mb))
+                {
+                    SteamNetworkSessionManager real = mb.TryCast<SteamNetworkSessionManager>();
+                    if (real != null)
+                    {
+                        _networkSession = real;
+                        _networkSource = mb;
+                        Log.Msg("[APE-SYNC] 已解析到 SteamNetworkSessionManager 会话（cast 成功）");
+                        return _networkSession;
+                    }
+                    Log.Warning("[APE-SYNC] TryCast<SteamNetworkSessionManager> 失败");
+                }
+            }
+            catch (Exception ex) { Log.Warning("[APE-SYNC] 解析 SteamNetworkSessionManager 异常: " + ex.Message); }
+            // 兜底：旧的 _networkSessionManager 字段扫描
+            ResolveNetworkSession();
+            return _networkSession;
         }
 
         private static void ResolveSubAvatarInfoGetter()
